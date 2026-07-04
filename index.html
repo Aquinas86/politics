@@ -1,0 +1,2678 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>제22대 국회의원 의석 배치</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #f7f8fb;
+      --ink: #151820;
+      --muted: #626b7a;
+      --line: #d9dee8;
+      --panel: #ffffff;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: "Segoe UI", "Malgun Gothic", system-ui, sans-serif;
+      color: var(--ink);
+      background: var(--bg);
+    }
+
+    header {
+      padding: 22px 28px 12px;
+      border-bottom: 1px solid var(--line);
+      background: var(--panel);
+    }
+
+    h1 {
+      margin: 0 0 8px;
+      font-size: clamp(22px, 3vw, 34px);
+      letter-spacing: 0;
+    }
+
+    .meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px 18px;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    main {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 420px;
+      gap: 18px;
+      padding: 18px;
+      max-width: 1500px;
+      margin: 0 auto;
+    }
+
+    .stage {
+      min-height: 700px;
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      overflow: hidden;
+      position: relative;
+    }
+
+    svg {
+      width: 100%;
+      height: min(78vh, 860px);
+      min-height: 620px;
+      display: block;
+    }
+
+    .seat {
+      stroke: rgba(255,255,255,.86);
+      stroke-width: 1.2;
+      cursor: pointer;
+      transition: transform .12s ease, stroke-width .12s ease;
+      transform-origin: center;
+    }
+
+    .seat:hover,
+    .seat:focus {
+      stroke: #111827;
+      stroke-width: 2.4;
+    }
+
+    .seat.bill-match {
+      stroke: #050816;
+      stroke-width: 3;
+    }
+
+    .seat-label {
+      font-size: 10px;
+      font-weight: 800;
+      fill: #101827;
+      text-anchor: middle;
+      dominant-baseline: middle;
+      pointer-events: none;
+      paint-order: stroke;
+      stroke: rgba(255,255,255,.92);
+      stroke-width: 3px;
+      stroke-linejoin: round;
+    }
+
+    .seat.light .seat-label { fill: #101827; }
+
+    aside.info-dock {
+      display: grid;
+      grid-template-columns: minmax(220px, .85fr) minmax(220px, .85fr) minmax(260px, 1fr) minmax(280px, 1.2fr);
+      gap: 14px;
+      max-width: 1500px;
+      margin: 0 auto 24px;
+      padding: 0 18px;
+    }
+
+    .panel {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 14px;
+    }
+
+    .controls {
+      display: grid;
+      gap: 10px;
+    }
+
+    input {
+      width: 100%;
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      padding: 10px 11px;
+      font: inherit;
+    }
+
+    .legend {
+      display: grid;
+      gap: 9px;
+      margin-top: 10px;
+    }
+
+    .legend-row {
+      display: grid;
+      grid-template-columns: 16px 1fr auto;
+      gap: 8px;
+      align-items: center;
+      font-size: 14px;
+    }
+
+    .chip {
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      border: 1px solid rgba(0,0,0,.16);
+    }
+
+    .detail {
+      min-height: 178px;
+      line-height: 1.55;
+    }
+
+    .detail strong {
+      display: block;
+      font-size: 22px;
+      margin-bottom: 4px;
+    }
+
+    .detail .party {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      margin: 8px 0;
+      font-weight: 700;
+    }
+
+    .list {
+      max-height: 260px;
+      overflow: auto;
+      border-top: 1px solid var(--line);
+      margin-top: 10px;
+    }
+
+    .person {
+      width: 100%;
+      display: grid;
+      grid-template-columns: 10px 1fr;
+      gap: 8px;
+      align-items: start;
+      border: 0;
+      border-bottom: 1px solid #edf0f5;
+      background: transparent;
+      text-align: left;
+      padding: 9px 2px;
+      cursor: pointer;
+      font: inherit;
+    }
+
+    .dot {
+      width: 10px;
+      height: 10px;
+      margin-top: 6px;
+      border-radius: 50%;
+    }
+
+    .small {
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .bills-section {
+      min-width: 0;
+    }
+
+    .bills-panel {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 16px;
+      height: 100%;
+    }
+
+    .bills-head {
+      display: flex;
+      align-items: end;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 12px;
+    }
+
+    .bills-head h2 {
+      margin: 0 0 4px;
+      font-size: 20px;
+      letter-spacing: 0;
+    }
+
+    .ghost-button {
+      border: 1px solid var(--line);
+      background: #fff;
+      border-radius: 6px;
+      padding: 8px 10px;
+      cursor: pointer;
+      font: inherit;
+      white-space: nowrap;
+    }
+
+    .bill-list {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+      max-height: min(78vh, 860px);
+      overflow: auto;
+      padding-right: 3px;
+    }
+
+    .bill-card {
+      display: grid;
+      gap: 7px;
+      min-height: 138px;
+      border: 1px solid var(--line);
+      border-left: 5px solid #2f5f9f;
+      border-radius: 8px;
+      padding: 12px;
+      text-align: left;
+      background: #fff;
+      cursor: pointer;
+      font: inherit;
+    }
+
+    .bill-card.active {
+      border-color: #111827;
+      border-left-color: #111827;
+      box-shadow: 0 0 0 2px rgba(17,24,39,.08);
+    }
+
+    .bill-title {
+      font-weight: 800;
+      line-height: 1.35;
+    }
+
+    .bill-meta {
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.45;
+    }
+
+    .proposer-line {
+      font-size: 13px;
+      line-height: 1.45;
+    }
+
+    .bill-summary {
+      display: none;
+      margin-top: 2px;
+      border-top: 1px solid #edf0f5;
+      padding-top: 9px;
+      color: #182235;
+      font-size: 13px;
+      line-height: 1.5;
+    }
+
+    .bill-card.active .bill-summary {
+      display: block;
+    }
+
+    .status {
+      position: absolute;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      padding: 24px;
+      text-align: center;
+      color: var(--muted);
+      background: rgba(255,255,255,.88);
+      font-weight: 700;
+    }
+
+    @media (max-width: 980px) {
+      main { grid-template-columns: 1fr; padding: 12px; }
+      svg { height: 70vh; min-height: 500px; }
+      aside.info-dock { grid-template-columns: 1fr; padding: 0 12px; }
+      .bill-list { grid-template-columns: 1fr; }
+      .bills-head { align-items: start; flex-direction: column; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>대한민국 제22대 국회의원 의석 배치</h1>
+    <div class="meta">
+      <span id="count">명단 불러오는 중</span>
+      <span>자료: 위키백과 ‘대한민국 제22대 국회의원 목록’의 현재 정당 기준</span>
+      <span>의석 순서: 정당별로 묶은 뒤 같은 정당 안에서 지역구·이름순</span>
+    </div>
+  </header>
+
+  <main>
+    <section class="stage" aria-label="국회의원 의석 반원형 배치">
+      <svg id="chart" viewBox="0 0 1180 760" role="img"></svg>
+      <div id="status" class="status">명단을 가져오고 있습니다.</div>
+    </section>
+
+    <section class="bills-section">
+      <div class="bills-panel">
+        <div class="bills-head">
+          <div>
+            <h2>최근 발의 법안</h2>
+            <div class="small" id="billSummary">법안을 누르면 발의 의원만 좌석에서 강조됩니다.</div>
+          </div>
+          <button class="ghost-button" id="clearBill" type="button">강조 해제</button>
+        </div>
+        <div class="bill-list" id="billList"></div>
+      </div>
+    </section>
+  </main>
+
+    <aside class="info-dock">
+      <section class="panel controls">
+        <label>
+          <span class="small">의원 또는 정당 검색</span>
+          <input id="search" type="search" placeholder="예: 김, 더불어민주당, 서울">
+        </label>
+      </section>
+
+      <section class="panel">
+        <strong>정당별 의석</strong>
+        <div id="legend" class="legend"></div>
+      </section>
+
+      <section class="panel detail" id="detail">
+        <span class="small">의석에 마우스를 올리거나 목록에서 선택하세요.</span>
+      </section>
+
+      <section class="panel">
+        <strong>명단</strong>
+        <div id="list" class="list"></div>
+      </section>
+    </aside>
+
+  <script>
+    window.ASSEMBLY_DATA = {
+      "source": "https://ko.wikipedia.org/wiki/대한민국_제22대_국회의원_목록",
+      "generated": "2026-07-04",
+      "members": [
+        {
+          "district": "종로구",
+          "name": "곽상언",
+          "electedParty": "더불어민주당",
+          "party": "더불어민주당"
+        },
+        {
+          "district": "중구·성동구 갑",
+          "name": "전현희",
+          "electedParty": "더불어민주당",
+          "party": "더불어민주당"
+        },
+        {
+          "district": "중구·성동구 을",
+          "name": "박성준",
+          "electedParty": "더불어민주당",
+          "party": "더불어민주당"
+        },
+        {
+          "district": "용산구",
+          "name": "권영세",
+          "electedParty": "국민의힘",
+          "party": "국민의힘"
+        },
+        {
+          "district": "광진구 갑",
+          "name": "이정헌",
+          "electedParty": "더불어민주당",
+          "party": "더불어민주당"
+        },
+        {
+          "district": "광진구 을",
+          "name": "고민정",
+          "electedParty": "더불어민주당",
+          "party": "더불어민주당"
+        },
+        {
+          "district": "동대문구 갑",
+          "name": "안규백",
+          "electedParty": "더불어민주당",
+          "party": "더불어민주당"
+        },
+        {
+          "district": "동대문구 을",
+          "name": "장경태",
+          "electedParty": "더불어민주당",
+          "party": "더불어민주당"
+        },
+        {
+          "district": "중랑구 갑",
+          "name": "서영교",
+          "electedParty": "더불어민주당",
+          "party": "더불어민주당"
+        },
+        {
+          "district": "중랑구 을",
+          "name": "박홍근",
+          "electedParty": "더불어민주당",
+          "party": "더불어민주당"
+        },
+        {
+          "district": "성북구 갑",
+          "name": "김영배",
+          "electedParty": "더불어민주당",
+          "party": "더불어민주당"
+        },
+        {
+          "district": "성북구 을",
+          "name": "김남근",
+          "electedParty": "더불어민주당",
+          "party": "더불어민주당"
+        },
+        {
+          "district": "강북구 갑",
+          "name": "천준호",
+          "electedParty": "더불어민주당",
+          "party": "더불어민주당"
+        },
+        {
+          "district": "강북구 을",
+          "name": "한민수",
+          "electedParty": "더불어민주당",
+          "party": "더불어민주당"
+        },
+        {
+          "district": "도봉구 갑",
+          "name": "김재섭",
+          "electedParty": "국민의힘",
+          "party": "국민의힘"
+        },
+        {
+          "district": "도봉구 을",
+          "name": "오기형",
+          "electedParty": "더불어민주당",
+          "party": "더불어민주당"
+        },
+        {
+          "district": "노원구 갑",
+          "name": "우원식",
+          "electedParty": "더불어민주당",
+          "party": "더불어민주당"
+        },
+        {
+          "district": "노원구 을",
+          "name": "김성환",
+          "electedParty": "더불어민주당",
+          "party": "더불어민주당"
+        },
+        {
+          "district": "은평구 갑",
+          "name": "박주민",
+          "electedParty": "더불어민주당",
+          "party": "더불어민주당"
+        },
+        {
+          "district": "은평구 을",
+          "name": "김우영",
+          "electedParty": "더불어민주당",
+          "party": "더불어민주당"
+        },
+        {
+          "district": "서대문구 갑",
+          "name": "김동아",
+          "electedParty": "더불어민주당",
+          "party": "더불어민주당"
+        },
+        {
+          "district": "서대문구 을",
+          "name": "김영호",
+          "electedParty": "더불어민주당",
+          "party": "더불어민주당"
+        },
+        {
+          "district": "마포구 갑",
+          "name": "조정훈",
+          "electedParty": "국민의힘",
+          "party": "국민의힘"
+        },
+        {
+          "district": "마포구 을",
+          "name": "정청래",
+          "electedParty": "더불어민주당",
+          "party": "더불어민주당"
+        },
+        {
+          "district": "양천구 갑",
+          "name": "황희",
+          "electedParty": "더불어민주당",
+          "party": "더불어민주당"
+        },
+        {
+          "district": "양천구 을",
+          "name": "이용선",
+          "electedParty": "더불어민주당",
+          "party": "더불어민주당"
+        },
+        {
+          "district": "강서구 갑",
+          "name": "강선우",
+          "electedParty": "더불어민주당",
+          "party": "무소속"
+        },
+        {
+          "district": "강서구 을",
+          "name": "진성준",
+          "electedParty": "더불어민주당",
+          "party": "더불어민주당"
+        },
+        {
+          "district": "강서구 병",
+          "name": "한정애",
+          "electedParty": "더불어민주당",
+          "party": "더불어민주당"
+        },
+        {
+          "district": "구로구 갑",
+          "name": "이인영",
+          "electedParty": "더불어민주당",
+          "party": "더불어민주당"
+        },
+        {
+          "district": "구로구 을",
+          "name": "윤건영",
+          "electedParty": "더불어민주당",
+          "party": "더불어민주당"
+        },
+        {
+          "district": "금천구",
+          "name": "최기상",
+          "electedParty": "더불어민주당",
+          "party": "더불어민주당"
+        },
+        {
+          "district": "영등포구 갑",
+          "name": "채현일",
+          "electedParty": "더불어민주당",
+          "party": "더불어민주당"
+        },
+        {
+          "district": "영등포구 을",
+          "name": "김민석",
+          "electedParty": "더불어민주당",
+          "party": "더불어민주당"
+        },
+        {
+          "district": "동작구 갑",
+          "name": "김병기",
+          "electedParty": "더불어민주당",
+          "party": "더불어민주당"
+        },
+        {
+          "district": "동작구 을",
+          "name": "나경원",
+          "electedParty": "국민의힘",
+          "party": "국민의힘"
+        },
+        {
+          "district": "관악구 갑",
+          "name": "박민규",
+          "electedParty": "더불어민주당",
+          "party": "더불어민주당"
+        },
+        {
+          "district": "관악구 을",
+          "name": "정태호",
+          "electedParty": "더불어민주당",
+          "party": "더불어민주당"
+        },
+        {
+          "district": "서초구 갑",
+          "name": "조은희",
+          "electedParty": "국민의힘",
+          "party": "국민의힘"
+        },
+        {
+          "district": "서초구 을",
+          "name": "신동욱",
+          "electedParty": "국민의힘",
+          "party": "국민의힘"
+        },
+        {
+          "district": "강남구 갑",
+          "name": "서명옥",
+          "electedParty": "국민의힘",
+          "party": "국민의힘"
+        },
+        {
+          "district": "강남구 을",
+          "name": "박수민",
+          "electedParty": "국민의힘",
+          "party": "국민의힘"
+        },
+        {
+          "district": "강남구 병",
+          "name": "고동진",
+          "electedParty": "국민의힘",
+          "party": "국민의힘"
+        },
+        {
+          "district": "송파구 갑",
+          "name": "박정훈",
+          "electedParty": "국민의힘",
+          "party": "국민의힘"
+        },
+        {
+          "district": "송파구 을",
+          "name": "배현진",
+          "electedParty": "국민의힘",
+          "party": "국민의힘"
+        },
+        {
+          "district": "송파구 병",
+          "name": "남인순",
+          "electedParty": "더불어민주당",
+          "party": "더불어민주당"
+        },
+        {
+          "district": "강동구 갑",
+          "name": "진선미",
+          "electedParty": "더불어민주당",
+          "party": "더불어민주당"
+        },
+        {
+          "district": "강동구 을",
+          "name": "이해식",
+          "electedParty": "더불어민주당",
+          "party": "더불어민주당"
+        },
+        {
+          "district": "중구·영도구",
+          "name": "조승환",
+          "electedParty": "국민의힘",
+          "party": "국민의힘"
+        },
+        {
+          "district": "서구·동구",
+          "name": "곽규택",
+          "electedParty": "국민의힘",
+          "party": "국민의힘"
+        },
+        {
+          "district": "부산진구 갑",
+          "name": "정성국",
+          "electedParty": "국민의힘",
+          "party": "국민의힘"
+        },
+        {
+          "district": "부산진구 을",
+          "name": "이헌승",
+          "electedParty": "국민의힘",
+          "party": "국민의힘"
+        },
+        {
+          "district": "동래구",
+          "name": "서지영",
+          "electedParty": "국민의힘",
+          "party": "국민의힘"
+        },
+        {
+          "district": "남구",
+          "name": "박수영",
+          "electedParty": "국민의힘",
+          "party": "국민의힘"
+        },
+        {
+          "district": "북구 갑",
+          "name": "전재수",
+          "electedParty": "더불어민주당",
+          "party": "더불어민주당"
+        },
+        {
+          "district": "북구 갑",
+          "name": "한동훈",
+          "electedParty": "무소속",
+          "party": "무소속"
+        },
+        {
+          "district": "북구 을",
+          "name": "박성훈",
+          "electedParty": "국민의힘",
+          "party": "국민의힘"
+        },
+        {
+          "district": "해운대구 갑",
+          "name": "주진우",
+          "electedParty": "국민의힘",
+          "party": "국민의힘"
+        },
+        {
+          "district": "해운대구 을",
+          "name": "김미애",
+          "electedParty": "국민의힘",
+          "party": "국민의힘"
+        },
+        {
+          "district": "사하구 갑",
+          "name": "이성권",
+          "electedParty": "국민의힘",
+          "party": "국민의힘"
+        },
+        {
+          "district": "사하구 을",
+          "name": "조경태",
+          "electedParty": "국민의힘",
+          "party": "국민의힘"
+        },
+        {
+          "district": "금정구",
+          "name": "백종헌",
+          "electedParty": "국민의힘",
+          "party": "국민의힘"
+        },
+        {
+          "district": "강서구",
+          "name": "김도읍",
+          "electedParty": "국민의힘",
+          "party": "국민의힘"
+        },
+        {
+          "district": "연제구",
+          "name": "김희정",
+          "electedParty": "국민의힘",
+          "party": "국민의힘"
+        },
+        {
+          "district": "수영구",
+          "name": "정연욱",
+          "electedParty": "국민의힘",
+          "party": "국민의힘"
+        },
+        {
+          "district": "사상구",
+          "name": "김대식",
+          "electedParty": "국민의힘",
+          "party": "국민의힘"
+        },
+        {
+          "district": "기장군",
+          "name": "정동만",
+          "electedParty": "국민의힘",
+          "party": "국민의힘"
+        },
+        {
+          "district": "중구·남구",
+          "name": "김기웅",
+          "electedParty": "국민의힘",
+          "party": "국민의힘"
+        },
+        {
+          "district": "동구·군위군 갑",
+          "name": "최은석",
+          "electedParty": "국민의힘",
+          "party": "국민의힘"
+        },
+        {
+          "district": "동구·군위군 을",
+          "name": "강대식",
+          "electedParty": "국민의힘",
+          "party": "국민의힘"
+        },
+        {
+          "district": "서구",
+          "name": "김상훈",
+          "electedParty": "국민의힘",
+          "party": "국민의힘"
+        },
+        {
+          "district": "북구 갑",
+          "name": "우재준",
+          "electedParty": "국민의힘",
+          "party": "국민의힘"
+        },
+        {
+          "district": "북구 을",
+          "name": "김승수",
+          "electedParty": "국민의힘",
+          "party": "국민의힘"
+        },
+        {
+          "district": "수성구 갑",
+          "name": "주호영",
+          "electedParty": "국민의힘",
+          "party": "국민의힘"
+        },
+        {
+          "district": "수성구 을",
+          "name": "이인선",
+          "electedParty": "국민의힘",
+          "party": "국민의힘"
+        },
+        {
+          "district": "달서구 갑",
+          "name": "유영하",
+          "electedParty": "국민의힘",
+          "party": "국민의힘"
+        },
+        {
+          "district": "달서구 을",
+          "name": "윤재옥",
+          "electedParty": "국민의힘",
+          "party": "국민의힘"
+        },
+        {
+          "district": "달서구 병",
+          "name": "권영진",
+          "electedParty": "국민의힘",
+          "party": "국민의힘"
+        },
+        {
+          "district": "달성군",
+          "name": "추경호",
+          "electedParty": "국민의힘",
+          "party": "국민의힘"
+        },
+        {
+          "district": "달성군",
+          "name": "이진숙",
+          "electedParty": "국민의힘",
+          "party": "국민의힘"
+        },
+        {
+          "district": "중구·강화군·옹진군",
+          "name": "배준영",
+          "electedParty": "국민의힘",
+          "party": "국민의힘"
+        },
+        {
+          "district": "동구·미추홀구 갑",
+          "name": "허종식",
+          "electedParty": "더불어민주당",
+          "party": "더불어민주당"
+        },
+        {
+          "district": "동구·미추홀구 을",
+          "name": "윤상현",
+          "electedParty": "국민의힘",
+          "party": "국민의힘"
+        },
+        {
+          "district": "연수구 갑",
+          "name": "박찬대",
+          "electedParty": "더불어민주당",
+          "party": "더불어민주당"
+        },
+        {
+          "district": "연수구 갑",
+          "name": "송영길",
+          "electedParty": "더불어민주당",
+          "party": "더불어민주당"
+        },
+        {
+          "district": "연수구 을",
+          "name": "정일영",
+          "electedParty": "더불어민주당",
+          "party": "더불어민주당"
+        },
+        {
+          "district": "남동구 갑",
+          "name": "맹성규",
+          "electedParty": "더불어민주당",
+          "party": "더불어민주당"
+        },
+        {
+          "district": "남동구 을",
+          "name": "이훈기",
+          "electedParty": "더불어민주당",
+          "party": "더불어민주당"
+        },
+        {
+          "district": "부평구 갑",
+          "name": "노종면",
+          "electedParty": "더불어민주당",
+          "party": "더불어민주당"
+        },
+        {
+          "district": "부평구 을",
+          "name": "박선원",
+          "electedParty": "더불어민주당",
+          "party": "더불어민주당"
+        },
+        {
+          "district": "계양구 갑",
+          "name": "유동수",
+          "electedParty": "더불어민주당",
+          "party": "더불어민주당"
+        },
+        {
+          "district": "계양구 을",
+          "name": "이재명",
+          "electedParty": "더불어민주당",
+          "party": "더불어민주당"
+        },
+        {
+          "district": "계양구 을",
+          "name": "김남준",
+          "electedParty": "더불어민주당",
+          "party": "더불어민주당"
+        },
+        {
+          "district": "서구 갑",
+          "name": "김교흥",
+          "electedParty": "더불어민주당",
+          "party": "더불어민주당"
+        },
+        {
+          "district": "서구 을",
+          "name": "이용우",
+          "electedParty": "더불어민주당",
+          "party": "더불어민주당"
+        },
+        {
+          "district": "서구 병",
+          "name": "모경종",
+          "electedParty": "더불어민주당",
+          "party": "더불어민주당"
+        },
+        {
+          "district": "동구·남구 갑",
+          "name": "정진욱",
+          "electedParty": "더불어민주당",
+          "party": "더불어민주당"
+        },
+        {
+          "district": "동구·남구 을",
+          "name": "안도걸",
+          "electedParty": "더불어민주당",
+          "party": "더불어민주당"
+        },
+        {
+          "district": "서구 갑",
+          "name": "조인철",
+          "electedParty": "더불어민주당",
+          "party": "더불어민주당"
+        },
+        {
+          "district": "서구 을",
+          "name": "양부남",
+          "electedParty": "더불어민주당",
+          "party": "더불어민주당"
+        },
+        {
+          "district": "북구 갑",
+          "name": "정준호",
+          "electedParty": "더불어민주당",
+          "party": "더불어민주당"
+        },
+        {
+          "district": "북구 을",
+          "name": "전진숙",
+          "electedParty": "더불어민주당",
+          "party": "더불어민주당"
+        },
+        {
+          "district": "광산구 갑",
+          "name": "박균택",
+          "electedParty": "더불어민주당",
+          "party": "더불어민주당"
+        },
+        {
+          "district": "광산구 을",
+          "name": "민형배",
+          "electedParty": "더불어민주당",
+          "party": "더불어민주당"
+        },
+        {
+          "district": "광산구 을",
+          "name": "임문영",
+          "electedParty": "더불어민주당",
+          "party": "더불어민주당"
+        },
+        {
+          "district": "동구",
+          "name": "장철민",
+          "electedParty": "더불어민주당",
+          "party": "더불어민주당"
+        },
+        {
+          "district": "중구",
+          "name": "박용갑",
+          "electedParty": "더불어민주당",
+          "party": "더불어민주당"
+        },
+        {
+          "district": "서구 갑",
+          "name": "장종태",
+          "electedParty": "더불어민주당",
+          "party": "더불어민주당"
+        },
+        {
+          "district": "서구 을",
+          "name": "박범계",
+          "electedParty": "더불어민주당",
+          "party": "더불어민주당"
+        },
+        {
+          "district": "유성구 갑",
+          "name": "조승래",
+          "electedParty": "더불어민주당",
+          "party": "더불어민주당"
+        },
+        {
+          "district": "유성구 을",
+          "name": "황정아",
+          "electedParty": "더불어민주당",
+          "party": "더불어민주당"
+        },
+        {
+          "district": "대덕구",
+          "name": "박정현",
+          "electedParty": "더불어민주당",
+          "party": "더불어민주당"
+        },
+        {
+          "district": "중구",
+          "name": "박성민",
+          "electedParty": "국민의힘",
+          "party": "국민의힘"
+        },
+        {
+          "district": "남구 갑",
+          "name": "김상욱",
+          "electedParty": "국민의힘",
+          "party": "더불어민주당"
+        },
+        {
+          "district": "남구 갑",
+          "name": "김태규",
+          "electedParty": "국민의힘",
+          "party": "국민의힘"
+        },
+        {
+          "district": "남구 을",
+          "name": "김기현",
+          "electedParty": "국민의힘",
+          "party": "국민의힘"
+        },
+        {
+          "district": "동구",
+          "name": "김태선",
+          "electedParty": "더불어민주당",
+          "party": "더불어민주당"
+        },
+        {
+          "district": "북구",
+          "name": "윤종오",
+          "electedParty": "진보당",
+          "party": "진보당"
+        },
+        {
+          "district": "울주군",
+          "name": "서범수",
+          "electedParty": "국민의힘",
+          "party": "국민의힘"
+        },
+        {
+          "district": "세종특별자치시 갑",
+          "name": "김종민",
+          "electedParty": "새로운미래",
+          "party": "무소속"
+        },
+        {
+          "district": "세종특별자치시 을",
+          "name": "강준현",
+          "electedParty": "더불어민주당",
+          "party": "더불어민주당"
+        },
+        {
+          "district": "수원시 갑",
+          "name": "김승원",
+          "electedParty": "더불어민주당",
+          "party": "더불어민주당"
+        },
+        {
+          "district": "수원시 을",
+          "name": "백혜련",
+          "electedParty": "더불어민주당",
+          "party": "더불어민주당"
+        },
+        {
+          "district": "수원시 병",
+          "name": "김영진",
+          "electedParty": "더불어민주당",
+          "party": "더불어민주당"
+        },
+        {
+          "district": "수원시 정",
+          "name": "김준혁",
+          "electedParty": "더불어민주당",
+          "party": "더불어민주당"
+        },
+        {
+          "district": "수원시 무",
+          "name": "염태영",
+          "electedParty": "더불어민주당",
+          "party": "더불어민주당"
+        },
+        {
+          "district": "성남시 수정구",
+          "name": "김태년",
+          "electedParty": "더불어민주당",
+          "party": "더불어민주당"
+        },
+        {
+          "district": "성남시 중원구",
+          "name": "이수진",
+          "electedParty": "더불어민주당",
+          "party": "더불어민주당"
+        },
+        {
+          "district": "성남시 분당구 갑",
+          "name": "안철수",
+          "electedParty": "국민의힘",
+          "party": "국민의힘"
+        },
+        {
+          "district": "성남시 분당구 을",
+          "name": "김은혜",
+          "electedParty": "국민의힘",
+          "party": "국민의힘"
+        },
+        {
+          "district": "의정부시 갑",
+          "name": "박지혜",
+          "electedParty": "더불어민주당",
+          "party": "더불어민주당"
+        },
+        {
+          "district": "의정부시 을",
+          "name": "이재강",
+          "electedParty": "더불어민주당",
+          "party": "더불어민주당"
+        },
+        {
+          "district": "안양시 만안구",
+          "name": "강득구",
+          "electedParty": "더불어민주당",
+          "party": "더불어민주당"
+        },
+        {
+          "district": "안양시 동안구 갑",
+          "name": "민병덕",
+          "electedParty": "더불어민주당",
+          "party": "더불어민주당"
+        },
+        {
+          "district": "안양시 동안구 을",
+          "name": "이재정",
+          "electedParty": "더불어민주당",
+          "party": "더불어민주당"
+        },
+        {
+          "district": "부천시 갑",
+          "name": "서영석",
+          "electedParty": "더불어민주당",
+          "party": "더불어민주당"
+        },
+        {
+          "district": "부천시 을",
+          "name": "김기표",
+          "electedParty": "더불어민주당",
+          "party": "더불어민주당"
+        },
+        {
+          "district": "부천시 병",
+          "name": "이건태",
+          "electedParty": "더불어민주당",
+          "party": "더불어민주당"
+        },
+        {
+          "district": "광명시 갑",
+          "name": "임오경",
+          "electedParty": "더불어민주당",
+          "party": "더불어민주당"
+        },
+        {
+          "district": "광명시 을",
+          "name": "김남희",
+          "electedParty": "더불어민주당",
+          "party": "더불어민주당"
+        },
+        {
+          "district": "평택시 갑",
+          "name": "홍기원",
+          "electedParty": "더불어민주당",
+          "party": "더불어민주당"
+        },
+        {
+          "district": "평택시 을",
+          "name": "이병진",
+          "electedParty": "더불어민주당",
+          "party": "더불어민주당"
+        },
+        {
+          "district": "평택시 을",
+          "name": "유의동",
+          "electedParty": "국민의힘",
+          "party": "국민의힘"
+        },
+        {
+          "district": "평택시 병",
+          "name": "김현정",
+          "electedParty": "더불어민주당",
+          "party": "더불어민주당"
+        },
+        {
+          "district": "동두천시·양주시·연천군 갑",
+          "name": "정성호",
+          "electedParty": "더불어민주당",
+          "party": "더불어민주당"
+        },
+        {
+          "district": "동두천시·양주시·연천군 을",
+          "name": "김성원",
+          "electedParty": "국민의힘",
+          "party": "국민의힘"
+        },
+        {
+          "district": "안산시 갑",
+          "name": "양문석",
+          "electedParty": "더불어민주당",
+          "party": "더불어민주당"
+        },
+        {
+          "district": "안산시 갑",
+          "name": "김남국",
+          "electedParty": "더불어민주당",
+          "party": "더불어민주당"
+        },
+        {
+          "district": "안산시 을",
+          "name": "김현",
+          "electedParty": "더불어민주당",
+          "party": "더불어민주당"
+        },
+        {
+          "district": "안산시 병",
+          "name": "박해철",
+          "electedParty": "더불어민주당",
+          "party": "더불어민주당"
+        },
+        {
+          "district": "고양시 갑",
+          "name": "김성회",
+          "electedParty": "더불어민주당",
+          "party": "더불어민주당"
+        },
+        {
+          "district": "고양시 을",
+          "name": "한준호",
+          "electedParty": "더불어민주당",
+          "party": "더불어민주당"
+        },
+        {
+          "district": "고양시 병",
+          "name": "이기헌",
+          "electedParty": "더불어민주당",
+          "party": "더불어민주당"
+        },
+        {
+          "district": "고양시 정",
+          "name": "김영환",
+          "electedParty": "더불어민주당",
+          "party": "더불어민주당"
+        },
+        {
+          "district": "의왕시·과천시",
+          "name": "이소영",
+          "electedParty": "더불어민주당",
+          "party": "더불어민주당"
+        },
+        {
+          "district": "구리시",
+          "name": "윤호중",
+          "electedParty": "더불어민주당",
+          "party": "더불어민주당"
+        },
+        {
+          "district": "남양주시 갑",
+          "name": "최민희",
+          "electedParty": "더불어민주당",
+          "party": "더불어민주당"
+        },
+        {
+          "district": "남양주시 을",
+          "name": "김병주",
+          "electedParty": "더불어민주당",
+          "party": "더불어민주당"
+        },
+        {
+          "district": "남양주시 병",
+          "name": "김용민",
+          "electedParty": "더불어민주당",
+          "party": "더불어민주당"
+        },
+        {
+          "district": "오산시",
+          "name": "차지호",
+          "electedParty": "더불어민주당",
+          "party": "더불어민주당"
+        },
+        {
+          "district": "시흥시 갑",
+          "name": "문정복",
+          "electedParty": "더불어민주당",
+          "party": "더불어민주당"
+        },
+        {
+          "district": "시흥시 을",
+          "name": "조정식",
+          "electedParty": "더불어민주당",
+          "party": "무소속"
+        },
+        {
+          "district": "군포시",
+          "name": "이학영",
+          "electedParty": "더불어민주당",
+          "party": "더불어민주당"
+        },
+        {
+          "district": "하남시 갑",
+          "name": "추미애",
+          "electedParty": "더불어민주당",
+          "party": "더불어민주당"
+        },
+        {
+          "district": "하남시 갑",
+          "name": "이광재",
+          "electedParty": "더불어민주당",
+          "party": "더불어민주당"
+        },
+        {
+          "district": "하남시 을",
+          "name": "김용만",
+          "electedParty": "더불어민주당",
+          "party": "더불어민주당"
+        },
+        {
+          "district": "용인시 갑",
+          "name": "이상식",
+          "electedParty": "더불어민주당",
+          "party": "더불어민주당"
+        },
+        {
+          "district": "용인시 을",
+          "name": "손명수",
+          "electedParty": "더불어민주당",
+          "party": "더불어민주당"
+        },
+        {
+          "district": "용인시 병",
+          "name": "부승찬",
+          "electedParty": "더불어민주당",
+          "party": "더불어민주당"
+        },
+        {
+          "district": "용인시 정",
+          "name": "이언주",
+          "electedParty": "더불어민주당",
+          "party": "더불어민주당"
+        },
+        {
+          "district": "파주시 갑",
+          "name": "윤후덕",
+          "electedParty": "더불어민주당",
+          "party": "더불어민주당"
+        },
+        {
+          "district": "파주시 을",
+          "name": "박정",
+          "electedParty": "더불어민주당",
+          "party": "더불어민주당"
+        },
+        {
+          "district": "이천시",
+          "name": "송석준",
+          "electedParty": "국민의힘",
+          "party": "국민의힘"
+        },
+        {
+          "district": "안성시",
+          "name": "윤종군",
+          "electedParty": "더불어민주당",
+          "party": "더불어민주당"
+        },
+        {
+          "district": "김포시 갑",
+          "name": "김주영",
+          "electedParty": "더불어민주당",
+          "party": "더불어민주당"
+        },
+        {
+          "district": "김포시 을",
+          "name": "박상혁",
+          "electedParty": "더불어민주당",
+          "party": "더불어민주당"
+        },
+        {
+          "district": "화성시 갑",
+          "name": "송옥주",
+          "electedParty": "더불어민주당",
+          "party": "더불어민주당"
+        },
+        {
+          "district": "화성시 을",
+          "name": "이준석",
+          "electedParty": "개혁신당",
+          "party": "개혁신당"
+        },
+        {
+          "district": "화성시 병",
+          "name": "권칠승",
+          "electedParty": "더불어민주당",
+          "party": "더불어민주당"
+        },
+        {
+          "district": "화성시 정",
+          "name": "전용기",
+          "electedParty": "더불어민주당",
+          "party": "더불어민주당"
+        },
+        {
+          "district": "광주시 갑",
+          "name": "소병훈",
+          "electedParty": "더불어민주당",
+          "party": "더불어민주당"
+        },
+        {
+          "district": "광주시 을",
+          "name": "안태준",
+          "electedParty": "더불어민주당",
+          "party": "더불어민주당"
+        },
+        {
+          "district": "포천시·가평군",
+          "name": "김용태",
+          "electedParty": "국민의힘",
+          "party": "국민의힘"
+        },
+        {
+          "district": "여주시·양평군",
+          "name": "김선교",
+          "electedParty": "국민의힘",
+          "party": "국민의힘"
+        },
+        {
+          "district": "춘천시·철원군·화천군·양구군 갑",
+          "name": "허영",
+          "electedParty": "더불어민주당",
+          "party": "더불어민주당"
+        },
+        {
+          "district": "춘천시·철원군·화천군·양구군 을",
+          "name": "한기호",
+          "electedParty": "국민의힘",
+          "party": "국민의힘"
+        },
+        {
+          "district": "원주시 갑",
+          "name": "박정하",
+          "electedParty": "국민의힘",
+          "party": "국민의힘"
+        },
+        {
+          "district": "원주시 을",
+          "name": "송기헌",
+          "electedParty": "더불어민주당",
+          "party": "더불어민주당"
+        },
+        {
+          "district": "강릉시",
+          "name": "권성동",
+          "electedParty": "국민의힘",
+          "party": "국민의힘"
+        },
+        {
+          "district": "동해시·태백시·삼척시·정선군",
+          "name": "이철규",
+          "electedParty": "국민의힘",
+          "party": "국민의힘"
+        },
+        {
+          "district": "속초시·인제군·고성군·양양군",
+          "name": "이양수",
+          "electedParty": "국민의힘",
+          "party": "국민의힘"
+        },
+        {
+          "district": "홍천군·횡성군·영월군·평창군",
+          "name": "유상범",
+          "electedParty": "국민의힘",
+          "party": "국민의힘"
+        },
+        {
+          "district": "청주시 상당구",
+          "name": "이강일",
+          "electedParty": "더불어민주당",
+          "party": "더불어민주당"
+        },
+        {
+          "district": "청주시 서원구",
+          "name": "이광희",
+          "electedParty": "더불어민주당",
+          "party": "더불어민주당"
+        },
+        {
+          "district": "청주시 흥덕구",
+          "name": "이연희",
+          "electedParty": "더불어민주당",
+          "party": "더불어민주당"
+        },
+        {
+          "district": "청주시 청원구",
+          "name": "송재봉",
+          "electedParty": "더불어민주당",
+          "party": "더불어민주당"
+        },
+        {
+          "district": "충주시",
+          "name": "이종배",
+          "electedParty": "국민의힘",
+          "party": "국민의힘"
+        },
+        {
+          "district": "제천시·단양군",
+          "name": "엄태영",
+          "electedParty": "국민의힘",
+          "party": "국민의힘"
+        },
+        {
+          "district": "보은군·옥천군·영동군·괴산군",
+          "name": "박덕흠",
+          "electedParty": "국민의힘",
+          "party": "국민의힘"
+        },
+        {
+          "district": "증평군·진천군·음성군",
+          "name": "임호선",
+          "electedParty": "더불어민주당",
+          "party": "더불어민주당"
+        },
+        {
+          "district": "천안시 갑",
+          "name": "문진석",
+          "electedParty": "더불어민주당",
+          "party": "더불어민주당"
+        },
+        {
+          "district": "천안시 을",
+          "name": "이재관",
+          "electedParty": "더불어민주당",
+          "party": "더불어민주당"
+        },
+        {
+          "district": "천안시 병",
+          "name": "이정문",
+          "electedParty": "더불어민주당",
+          "party": "더불어민주당"
+        },
+        {
+          "district": "공주시·부여군·청양군",
+          "name": "박수현",
+          "electedParty": "더불어민주당",
+          "party": "더불어민주당"
+        },
+        {
+          "district": "공주시·부여군·청양군",
+          "name": "윤용근",
+          "electedParty": "국민의힘",
+          "party": "국민의힘"
+        },
+        {
+          "district": "보령시·서천군",
+          "name": "장동혁",
+          "electedParty": "국민의힘",
+          "party": "국민의힘"
+        },
+        {
+          "district": "아산시 갑",
+          "name": "복기왕",
+          "electedParty": "더불어민주당",
+          "party": "더불어민주당"
+        },
+        {
+          "district": "아산시 을",
+          "name": "강훈식",
+          "electedParty": "더불어민주당",
+          "party": "더불어민주당"
+        },
+        {
+          "district": "아산시 을",
+          "name": "전은수",
+          "electedParty": "더불어민주당",
+          "party": "더불어민주당"
+        },
+        {
+          "district": "서산시·태안군",
+          "name": "성일종",
+          "electedParty": "국민의힘",
+          "party": "국민의힘"
+        },
+        {
+          "district": "논산시·계룡시·금산군",
+          "name": "황명선",
+          "electedParty": "더불어민주당",
+          "party": "더불어민주당"
+        },
+        {
+          "district": "당진시",
+          "name": "어기구",
+          "electedParty": "더불어민주당",
+          "party": "더불어민주당"
+        },
+        {
+          "district": "홍성군·예산군",
+          "name": "강승규",
+          "electedParty": "국민의힘",
+          "party": "국민의힘"
+        },
+        {
+          "district": "전주시 갑",
+          "name": "김윤덕",
+          "electedParty": "더불어민주당",
+          "party": "더불어민주당"
+        },
+        {
+          "district": "전주시 을",
+          "name": "이성윤",
+          "electedParty": "더불어민주당",
+          "party": "더불어민주당"
+        },
+        {
+          "district": "전주시 병",
+          "name": "정동영",
+          "electedParty": "더불어민주당",
+          "party": "더불어민주당"
+        },
+        {
+          "district": "군산시·김제시·부안군 갑",
+          "name": "신영대",
+          "electedParty": "더불어민주당",
+          "party": "더불어민주당"
+        },
+        {
+          "district": "군산시·김제시·부안군 갑",
+          "name": "김의겸",
+          "electedParty": "더불어민주당",
+          "party": "더불어민주당"
+        },
+        {
+          "district": "군산시·김제시·부안군 을",
+          "name": "이원택",
+          "electedParty": "더불어민주당",
+          "party": "더불어민주당"
+        },
+        {
+          "district": "군산시·김제시·부안군 을",
+          "name": "박지원",
+          "electedParty": "더불어민주당",
+          "party": "더불어민주당"
+        },
+        {
+          "district": "익산시 갑",
+          "name": "이춘석",
+          "electedParty": "더불어민주당",
+          "party": "무소속"
+        },
+        {
+          "district": "익산시 을",
+          "name": "한병도",
+          "electedParty": "더불어민주당",
+          "party": "더불어민주당"
+        },
+        {
+          "district": "정읍시·고창군",
+          "name": "윤준병",
+          "electedParty": "더불어민주당",
+          "party": "더불어민주당"
+        },
+        {
+          "district": "남원시·장수군·임실군·순창군",
+          "name": "박희승",
+          "electedParty": "더불어민주당",
+          "party": "더불어민주당"
+        },
+        {
+          "district": "완주군·진안군·무주군",
+          "name": "안호영",
+          "electedParty": "더불어민주당",
+          "party": "더불어민주당"
+        },
+        {
+          "district": "목포시",
+          "name": "김원이",
+          "electedParty": "더불어민주당",
+          "party": "더불어민주당"
+        },
+        {
+          "district": "여수시 갑",
+          "name": "주철현",
+          "electedParty": "더불어민주당",
+          "party": "더불어민주당"
+        },
+        {
+          "district": "여수시 을",
+          "name": "조계원",
+          "electedParty": "더불어민주당",
+          "party": "더불어민주당"
+        },
+        {
+          "district": "순천시·광양시·곡성군·구례군 갑",
+          "name": "김문수",
+          "electedParty": "더불어민주당",
+          "party": "더불어민주당"
+        },
+        {
+          "district": "순천시·광양시·곡성군·구례군 을",
+          "name": "권향엽",
+          "electedParty": "더불어민주당",
+          "party": "더불어민주당"
+        },
+        {
+          "district": "나주시·화순군",
+          "name": "신정훈",
+          "electedParty": "더불어민주당",
+          "party": "더불어민주당"
+        },
+        {
+          "district": "담양군·함평군·영광군·장성군",
+          "name": "이개호",
+          "electedParty": "더불어민주당",
+          "party": "더불어민주당"
+        },
+        {
+          "district": "고흥군·보성군·장흥군·강진군",
+          "name": "문금주",
+          "electedParty": "더불어민주당",
+          "party": "더불어민주당"
+        },
+        {
+          "district": "해남군·완도군·진도군",
+          "name": "박지원",
+          "electedParty": "더불어민주당",
+          "party": "더불어민주당"
+        },
+        {
+          "district": "영암군·무안군·신안군",
+          "name": "서삼석",
+          "electedParty": "더불어민주당",
+          "party": "더불어민주당"
+        },
+        {
+          "district": "포항시 북구",
+          "name": "김정재",
+          "electedParty": "국민의힘",
+          "party": "국민의힘"
+        },
+        {
+          "district": "포항시 남구·울릉군",
+          "name": "이상휘",
+          "electedParty": "국민의힘",
+          "party": "국민의힘"
+        },
+        {
+          "district": "경주시",
+          "name": "김석기",
+          "electedParty": "국민의힘",
+          "party": "국민의힘"
+        },
+        {
+          "district": "김천시",
+          "name": "송언석",
+          "electedParty": "국민의힘",
+          "party": "국민의힘"
+        },
+        {
+          "district": "안동시·예천군",
+          "name": "김형동",
+          "electedParty": "국민의힘",
+          "party": "국민의힘"
+        },
+        {
+          "district": "구미시 갑",
+          "name": "구자근",
+          "electedParty": "국민의힘",
+          "party": "국민의힘"
+        },
+        {
+          "district": "구미시 을",
+          "name": "강명구",
+          "electedParty": "국민의힘",
+          "party": "국민의힘"
+        },
+        {
+          "district": "영주시·영양군·봉화군",
+          "name": "임종득",
+          "electedParty": "국민의힘",
+          "party": "국민의힘"
+        },
+        {
+          "district": "영천시·청도군",
+          "name": "이만희",
+          "electedParty": "국민의힘",
+          "party": "국민의힘"
+        },
+        {
+          "district": "상주시·문경시",
+          "name": "임이자",
+          "electedParty": "국민의힘",
+          "party": "국민의힘"
+        },
+        {
+          "district": "경산시",
+          "name": "조지연",
+          "electedParty": "국민의힘",
+          "party": "국민의힘"
+        },
+        {
+          "district": "의성군·청송군·영덕군·울진군",
+          "name": "박형수",
+          "electedParty": "국민의힘",
+          "party": "국민의힘"
+        },
+        {
+          "district": "고령군·성주군·칠곡군",
+          "name": "정희용",
+          "electedParty": "국민의힘",
+          "party": "국민의힘"
+        },
+        {
+          "district": "창원시 의창구",
+          "name": "김종양",
+          "electedParty": "국민의힘",
+          "party": "국민의힘"
+        },
+        {
+          "district": "창원시 성산구",
+          "name": "허성무",
+          "electedParty": "더불어민주당",
+          "party": "더불어민주당"
+        },
+        {
+          "district": "창원시 마산합포구",
+          "name": "최형두",
+          "electedParty": "국민의힘",
+          "party": "국민의힘"
+        },
+        {
+          "district": "창원시 마산회원구",
+          "name": "윤한홍",
+          "electedParty": "국민의힘",
+          "party": "국민의힘"
+        },
+        {
+          "district": "창원시 진해구",
+          "name": "이종욱",
+          "electedParty": "국민의힘",
+          "party": "국민의힘"
+        },
+        {
+          "district": "진주시 갑",
+          "name": "박대출",
+          "electedParty": "국민의힘",
+          "party": "국민의힘"
+        },
+        {
+          "district": "진주시 을",
+          "name": "강민국",
+          "electedParty": "국민의힘",
+          "party": "국민의힘"
+        },
+        {
+          "district": "통영시·고성군",
+          "name": "정점식",
+          "electedParty": "국민의힘",
+          "party": "국민의힘"
+        },
+        {
+          "district": "사천시·남해군·하동군",
+          "name": "서천호",
+          "electedParty": "국민의힘",
+          "party": "국민의힘"
+        },
+        {
+          "district": "김해시 갑",
+          "name": "민홍철",
+          "electedParty": "더불어민주당",
+          "party": "더불어민주당"
+        },
+        {
+          "district": "김해시 을",
+          "name": "김정호",
+          "electedParty": "더불어민주당",
+          "party": "더불어민주당"
+        },
+        {
+          "district": "밀양시·의령군·함안군·창녕군",
+          "name": "박상웅",
+          "electedParty": "국민의힘",
+          "party": "국민의힘"
+        },
+        {
+          "district": "거제시",
+          "name": "서일준",
+          "electedParty": "국민의힘",
+          "party": "국민의힘"
+        },
+        {
+          "district": "양산시 갑",
+          "name": "윤영석",
+          "electedParty": "국민의힘",
+          "party": "국민의힘"
+        },
+        {
+          "district": "양산시 을",
+          "name": "김태호",
+          "electedParty": "국민의힘",
+          "party": "국민의힘"
+        },
+        {
+          "district": "산청군·함양군·거창군·합천군",
+          "name": "신성범",
+          "electedParty": "국민의힘",
+          "party": "국민의힘"
+        },
+        {
+          "district": "제주시 갑",
+          "name": "문대림",
+          "electedParty": "더불어민주당",
+          "party": "더불어민주당"
+        },
+        {
+          "district": "제주시 을",
+          "name": "김한규",
+          "electedParty": "더불어민주당",
+          "party": "더불어민주당"
+        },
+        {
+          "district": "서귀포시",
+          "name": "위성곤",
+          "electedParty": "더불어민주당",
+          "party": "더불어민주당"
+        },
+        {
+          "district": "서귀포시",
+          "name": "김성범",
+          "electedParty": "더불어민주당",
+          "party": "더불어민주당"
+        },
+        {
+          "district": "비례대표 1번",
+          "name": "최보윤",
+          "electedParty": "국민의미래",
+          "party": "국민의힘"
+        },
+        {
+          "district": "비례대표 2번",
+          "name": "박충권",
+          "electedParty": "국민의미래",
+          "party": "국민의힘"
+        },
+        {
+          "district": "비례대표 3번",
+          "name": "최수진",
+          "electedParty": "국민의미래",
+          "party": "국민의힘"
+        },
+        {
+          "district": "비례대표 4번",
+          "name": "진종오",
+          "electedParty": "국민의미래",
+          "party": "국민의힘"
+        },
+        {
+          "district": "비례대표 5번",
+          "name": "강선영",
+          "electedParty": "국민의미래",
+          "party": "국민의힘"
+        },
+        {
+          "district": "비례대표 6번",
+          "name": "김건",
+          "electedParty": "국민의미래",
+          "party": "국민의힘"
+        },
+        {
+          "district": "비례대표 7번",
+          "name": "김소희",
+          "electedParty": "국민의미래",
+          "party": "국민의힘"
+        },
+        {
+          "district": "비례대표 8번",
+          "name": "인요한",
+          "electedParty": "국민의미래",
+          "party": "국민의힘"
+        },
+        {
+          "district": "비례대표 9번",
+          "name": "김민전",
+          "electedParty": "국민의미래",
+          "party": "국민의힘"
+        },
+        {
+          "district": "비례대표 10번",
+          "name": "김위상",
+          "electedParty": "국민의미래",
+          "party": "국민의힘"
+        },
+        {
+          "district": "비례대표 11번",
+          "name": "한지아",
+          "electedParty": "국민의미래",
+          "party": "국민의힘"
+        },
+        {
+          "district": "비례대표 12번",
+          "name": "유용원",
+          "electedParty": "국민의미래",
+          "party": "국민의힘"
+        },
+        {
+          "district": "비례대표 13번",
+          "name": "조배숙",
+          "electedParty": "국민의미래",
+          "party": "국민의힘"
+        },
+        {
+          "district": "비례대표 14번",
+          "name": "김장겸",
+          "electedParty": "국민의미래",
+          "party": "국민의힘"
+        },
+        {
+          "district": "비례대표 15번",
+          "name": "김예지",
+          "electedParty": "국민의미래",
+          "party": "국민의힘"
+        },
+        {
+          "district": "비례대표 16번",
+          "name": "안상훈",
+          "electedParty": "국민의미래",
+          "party": "국민의힘"
+        },
+        {
+          "district": "비례대표 17번",
+          "name": "이달희",
+          "electedParty": "국민의미래",
+          "party": "국민의힘"
+        },
+        {
+          "district": "비례대표 18번",
+          "name": "박준태",
+          "electedParty": "국민의미래",
+          "party": "국민의힘"
+        },
+        {
+          "district": "비례대표 19번",
+          "name": "이소희",
+          "electedParty": "국민의힘",
+          "party": "국민의힘"
+        },
+        {
+          "district": "비례대표 1번",
+          "name": "서미화",
+          "electedParty": "더불어민주연합",
+          "party": "더불어민주당"
+        },
+        {
+          "district": "비례대표 2번",
+          "name": "위성락",
+          "electedParty": "더불어민주연합",
+          "party": "더불어민주당"
+        },
+        {
+          "district": "비례대표 3번",
+          "name": "백승아",
+          "electedParty": "더불어민주연합",
+          "party": "더불어민주당"
+        },
+        {
+          "district": "비례대표 4번",
+          "name": "임광현",
+          "electedParty": "더불어민주연합",
+          "party": "더불어민주당"
+        },
+        {
+          "district": "비례대표 5번",
+          "name": "정혜경",
+          "electedParty": "더불어민주연합",
+          "party": "진보당"
+        },
+        {
+          "district": "비례대표 6번",
+          "name": "용혜인",
+          "electedParty": "더불어민주연합",
+          "party": "기본소득당"
+        },
+        {
+          "district": "비례대표 7번",
+          "name": "오세희",
+          "electedParty": "더불어민주연합",
+          "party": "더불어민주당"
+        },
+        {
+          "district": "비례대표 8번",
+          "name": "박홍배",
+          "electedParty": "더불어민주연합",
+          "party": "더불어민주당"
+        },
+        {
+          "district": "비례대표 9번",
+          "name": "강유정",
+          "electedParty": "더불어민주연합",
+          "party": "더불어민주당"
+        },
+        {
+          "district": "비례대표 10번",
+          "name": "한창민",
+          "electedParty": "더불어민주연합",
+          "party": "사회민주당"
+        },
+        {
+          "district": "비례대표 11번",
+          "name": "전종덕",
+          "electedParty": "더불어민주연합",
+          "party": "진보당"
+        },
+        {
+          "district": "비례대표 12번",
+          "name": "김윤",
+          "electedParty": "더불어민주연합",
+          "party": "더불어민주당"
+        },
+        {
+          "district": "비례대표 13번",
+          "name": "임미애",
+          "electedParty": "더불어민주연합",
+          "party": "더불어민주당"
+        }
+      ]
+    };
+  </script>
+  <script>
+    window.BILL_DATA = {
+      "source": "https://open.assembly.go.kr/portal/openapi/nzmimeepazxkubdpn",
+      "generated": "2026-07-04",
+      "bills": [
+        {
+          "id": "PRC_D2E6C0K3J2K7J1H2P3O4P1N2L5U8S1",
+          "no": "2219758",
+          "name": "조세특례제한법 일부개정법률안",
+          "date": "2026-07-03",
+          "committee": "소관위 접수 전",
+          "status": "계류/처리 전",
+          "lead": "안철수",
+          "proposers": [
+            "안철수",
+            "김승수",
+            "김성원",
+            "김건",
+            "이종욱",
+            "김선교",
+            "송석준",
+            "조지연",
+            "김예지",
+            "이종배"
+          ],
+          "summary": "세액공제·감면 등 조세특례 제도를 조정해 특정 정책 목적의 세제 지원 방식을 손보는 내용입니다.",
+          "detail": "http://likms.assembly.go.kr/bill/billDetail.do?billId=PRC_D2E6C0K3J2K7J1H2P3O4P1N2L5U8S1&ageFrom=22&ageTo=22"
+        },
+        {
+          "id": "PRC_T2U6S0S6B3B0Z1A0Y2X0X0T4U8S0S7",
+          "no": "2219757",
+          "name": "사회보장급여의 이용·제공 및 수급권자 발굴에 관한 법률 일부개정법률안",
+          "date": "2026-07-03",
+          "committee": "소관위 접수 전",
+          "status": "계류/처리 전",
+          "lead": "백혜련",
+          "proposers": [
+            "백혜련",
+            "홍기원",
+            "강준현",
+            "이재강",
+            "이수진",
+            "박용갑",
+            "민홍철",
+            "권향엽",
+            "백승아",
+            "남인순"
+          ],
+          "summary": "복지급여 이용·제공 절차와 수급권자 또는 위기가구 발굴 체계를 보완하는 내용입니다.",
+          "detail": "http://likms.assembly.go.kr/bill/billDetail.do?billId=PRC_T2U6S0S6B3B0Z1A0Y2X0X0T4U8S0S7&ageFrom=22&ageTo=22"
+        },
+        {
+          "id": "PRC_O2N6V0V6T2U9T1T0S4N3O3M1N1L0M3",
+          "no": "2219756",
+          "name": "국회법 일부개정법률안",
+          "date": "2026-07-03",
+          "committee": "소관위 접수 전",
+          "status": "계류/처리 전",
+          "lead": "최은석",
+          "proposers": [
+            "최은석",
+            "안철수",
+            "이종배",
+            "진종오",
+            "구자근",
+            "신성범",
+            "김상훈",
+            "한지아",
+            "김장겸",
+            "김은혜",
+            "송언석"
+          ],
+          "summary": "국회 운영, 의안 처리, 회의 절차 등 국회 내부 절차와 권한 규정을 정비하는 내용입니다.",
+          "detail": "http://likms.assembly.go.kr/bill/billDetail.do?billId=PRC_O2N6V0V6T2U9T1T0S4N3O3M1N1L0M3&ageFrom=22&ageTo=22"
+        },
+        {
+          "id": "PRC_D2D6K0H6D3C0B1B5A0I0H2F5G5F7N1",
+          "no": "2219755",
+          "name": "공직선거법 일부개정법률안",
+          "date": "2026-07-03",
+          "committee": "소관위 접수 전",
+          "status": "계류/처리 전",
+          "lead": "권향엽",
+          "proposers": [
+            "권향엽",
+            "최민희",
+            "허성무",
+            "강준현",
+            "송재봉",
+            "오세희",
+            "이재관",
+            "김남근",
+            "백혜련",
+            "소병훈"
+          ],
+          "summary": "선거 절차, 선거운동, 후보자·유권자 관련 규정을 조정하는 내용입니다.",
+          "detail": "http://likms.assembly.go.kr/bill/billDetail.do?billId=PRC_D2D6K0H6D3C0B1B5A0I0H2F5G5F7N1&ageFrom=22&ageTo=22"
+        },
+        {
+          "id": "PRC_D2Y6Z0X7Y0W3U1V0D0D1C0D3B8B4A0",
+          "no": "2219754",
+          "name": "선거관리위원회법 일부개정법률안",
+          "date": "2026-07-03",
+          "committee": "소관위 접수 전",
+          "status": "계류/처리 전",
+          "lead": "최은석",
+          "proposers": [
+            "최은석",
+            "이종배",
+            "안철수",
+            "구자근",
+            "강대식",
+            "신성범",
+            "김상훈",
+            "한지아",
+            "김성원",
+            "김장겸",
+            "송언석"
+          ],
+          "summary": "선거관리위원회의 조직·운영 또는 직무 수행 체계를 정비하는 내용입니다.",
+          "detail": "http://likms.assembly.go.kr/bill/billDetail.do?billId=PRC_D2Y6Z0X7Y0W3U1V0D0D1C0D3B8B4A0&ageFrom=22&ageTo=22"
+        },
+        {
+          "id": "PRC_V2S6B0Z6Y1X0U1S0R1Y3X0V8U1D2C5",
+          "no": "2219753",
+          "name": "노인복지법 일부개정법률안",
+          "date": "2026-07-03",
+          "committee": "소관위 접수 전",
+          "status": "계류/처리 전",
+          "lead": "강명구",
+          "proposers": [
+            "강명구",
+            "서천호",
+            "김용태",
+            "서명옥",
+            "이달희",
+            "김형동",
+            "배준영",
+            "권영세",
+            "엄태영",
+            "성일종"
+          ],
+          "summary": "노인 복지 서비스, 보호, 지원 체계를 개선하는 내용입니다.",
+          "detail": "http://likms.assembly.go.kr/bill/billDetail.do?billId=PRC_V2S6B0Z6Y1X0U1S0R1Y3X0V8U1D2C5&ageFrom=22&ageTo=22"
+        },
+        {
+          "id": "PRC_P2O6M0M6I3J0H1G5G0E1F5N1O0M7K4",
+          "no": "2219752",
+          "name": "대·중소기업 상생협력 촉진에 관한 법률 일부개정법률안",
+          "date": "2026-07-03",
+          "committee": "소관위 접수 전",
+          "status": "계류/처리 전",
+          "lead": "권향엽",
+          "proposers": [
+            "권향엽",
+            "최민희",
+            "허성무",
+            "강준현",
+            "송재봉",
+            "임호선",
+            "오세희",
+            "이재관",
+            "김남근",
+            "백혜련",
+            "소병훈",
+            "장철민",
+            "박희승"
+          ],
+          "summary": "대기업과 중소기업 간 협력, 거래 관행, 상생 지원 제도를 보완하는 내용입니다.",
+          "detail": "http://likms.assembly.go.kr/bill/billDetail.do?billId=PRC_P2O6M0M6I3J0H1G5G0E1F5N1O0M7K4&ageFrom=22&ageTo=22"
+        },
+        {
+          "id": "PRC_Q2O6P0N3O1J6K1I1J4H9G3G4O6O7N4",
+          "no": "2219751",
+          "name": "소비자기본법 일부개정법률안",
+          "date": "2026-07-03",
+          "committee": "소관위 접수 전",
+          "status": "계류/처리 전",
+          "lead": "민병덕",
+          "proposers": [
+            "민병덕",
+            "이인영",
+            "김승원",
+            "조계원",
+            "김영배",
+            "김문수",
+            "이해민",
+            "김윤",
+            "한준호",
+            "김태년",
+            "임오경",
+            "김남근",
+            "장철민",
+            "이수진",
+            "박해철",
+            "이훈기",
+            "박홍배",
+            "김영호",
+            "이강일",
+            "서영교",
+            "안도걸",
+            "이용우",
+            "이주희"
+          ],
+          "summary": "소비자 권익 보호와 피해 예방·구제 체계를 강화하거나 정비하는 내용입니다.",
+          "detail": "http://likms.assembly.go.kr/bill/billDetail.do?billId=PRC_Q2O6P0N3O1J6K1I1J4H9G3G4O6O7N4&ageFrom=22&ageTo=22"
+        },
+        {
+          "id": "PRC_F2G6E0M7L0J2R1Q1P3Q3Y5X8V0U3V3",
+          "no": "2219750",
+          "name": "지방교육재정교부금법 일부개정법률안",
+          "date": "2026-07-03",
+          "committee": "소관위 접수 전",
+          "status": "계류/처리 전",
+          "lead": "이헌승",
+          "proposers": [
+            "이헌승",
+            "김선교",
+            "이종배",
+            "유용원",
+            "김건",
+            "성일종",
+            "이성권",
+            "김소희",
+            "박덕흠",
+            "김상훈",
+            "김재섭"
+          ],
+          "summary": "지방교육재정 교부금의 산정·배분 또는 재정 운용 기준을 조정하는 내용입니다.",
+          "detail": "http://likms.assembly.go.kr/bill/billDetail.do?billId=PRC_F2G6E0M7L0J2R1Q1P3Q3Y5X8V0U3V3&ageFrom=22&ageTo=22"
+        },
+        {
+          "id": "PRC_M2L6M0K6K2S5T1R4S1Q4Q5D5B4B1Z4",
+          "no": "2219749",
+          "name": "동물보호법 일부개정법률안",
+          "date": "2026-07-03",
+          "committee": "소관위 접수 전",
+          "status": "계류/처리 전",
+          "lead": "송옥주",
+          "proposers": [
+            "송옥주",
+            "황명선",
+            "임미애",
+            "박홍배",
+            "윤준병",
+            "안태준",
+            "허성무",
+            "염태영",
+            "강준현",
+            "임호선"
+          ],
+          "summary": "동물 보호, 관리, 학대 방지와 관련한 제도를 정비하는 내용입니다.",
+          "detail": "http://likms.assembly.go.kr/bill/billDetail.do?billId=PRC_M2L6M0K6K2S5T1R4S1Q4Q5D5B4B1Z4&ageFrom=22&ageTo=22"
+        }
+      ]
+    };
+  </script>
+  <script>
+    const partyColors = {
+      "더불어민주당": "#152484",
+      "국민의힘": "#E61E2B",
+      "조국혁신당": "#0073CF",
+      "개혁신당": "#FF7210",
+      "진보당": "#D6001C",
+      "사회민주당": "#F58400",
+      "기본소득당": "#00D2C3",
+      "무소속": "#808080"
+    };
+    const fallbackColors = ["#255f85", "#6f4c9b", "#00876c", "#b7791f", "#5b667a"];
+
+    const chart = document.querySelector("#chart");
+    const status = document.querySelector("#status");
+    const count = document.querySelector("#count");
+    const legend = document.querySelector("#legend");
+    const detail = document.querySelector("#detail");
+    const list = document.querySelector("#list");
+    const search = document.querySelector("#search");
+    const billList = document.querySelector("#billList");
+    const billSummary = document.querySelector("#billSummary");
+    const clearBill = document.querySelector("#clearBill");
+    let members = [];
+    let activeBill = null;
+    let activeBillProposers = new Set();
+
+    function colorFor(party, index = 0) {
+      return partyColors[party] || fallbackColors[index % fallbackColors.length];
+    }
+
+    function isLight(hex) {
+      const n = hex.replace("#", "");
+      const r = parseInt(n.slice(0, 2), 16);
+      const g = parseInt(n.slice(2, 4), 16);
+      const b = parseInt(n.slice(4, 6), 16);
+      return (r * 299 + g * 587 + b * 114) / 1000 > 160;
+    }
+
+    function escapeHtml(value) {
+      return String(value)
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;")
+        .replaceAll("'", "&#039;");
+    }
+
+    function seatPositions(total) {
+      const rows = [20, 28, 36, 44, 52, 60, 60];
+      const positions = [];
+      const cx = 590;
+      const cy = 706;
+      const start = 164;
+      const span = 148;
+      rows.forEach((n, rowIndex) => {
+        const radius = 190 + rowIndex * 70;
+        for (let i = 0; i < n; i += 1) {
+          const t = n === 1 ? 0.5 : i / (n - 1);
+          const angle = (start - span * t) * Math.PI / 180;
+          positions.push({
+            x: cx + Math.cos(angle) * radius,
+            y: cy - Math.sin(angle) * radius,
+            row: rowIndex
+          });
+        }
+      });
+      return positions.slice(0, total);
+    }
+
+    function partyGroupedMembers(data) {
+      const partyOrder = [
+        "더불어민주당",
+        "기본소득당",
+        "사회민주당",
+        "진보당",
+        "무소속",
+        "개혁신당",
+        "국민의힘"
+      ];
+      const rank = new Map(partyOrder.map((party, index) => [party, index]));
+      return [...data].sort((a, b) => {
+        const partyDelta = (rank.get(a.party) ?? 99) - (rank.get(b.party) ?? 99);
+        if (partyDelta) return partyDelta;
+        return a.district.localeCompare(b.district, "ko") || a.name.localeCompare(b.name, "ko");
+      });
+    }
+
+    function render(data) {
+      const term = search.value.trim().toLowerCase();
+      const parties = [...new Set(data.map(m => m.party))];
+      const partyIndex = Object.fromEntries(parties.map((p, i) => [p, i]));
+      const filtered = new Set(data
+        .map((m, i) => ({...m, i}))
+        .filter(m => !term || `${m.name} ${m.party} ${m.district}`.toLowerCase().includes(term))
+        .map(m => m.i));
+      const positions = seatPositions(data.length).sort((a, b) => a.x - b.x || a.y - b.y);
+
+      chart.innerHTML = "";
+      data.forEach((member, i) => {
+        const p = positions[i];
+        const color = colorFor(member.party, partyIndex[member.party]);
+        const group = document.createElementNS("http://www.w3.org/2000/svg", "g");
+        group.setAttribute("tabindex", "0");
+        group.setAttribute("role", "button");
+        group.setAttribute("aria-label", `${member.name}, ${member.party}, ${member.district}`);
+        const billMatched = activeBillProposers.size === 0 || activeBillProposers.has(member.name);
+        group.style.opacity = filtered.has(i) ? (billMatched ? "1" : ".12") : ".06";
+        group.addEventListener("mouseenter", () => showDetail(member, i + 1, color));
+        group.addEventListener("focus", () => showDetail(member, i + 1, color));
+
+        const circle = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+        circle.setAttribute("class", `seat ${isLight(color) ? "light" : ""} ${activeBillProposers.has(member.name) ? "bill-match" : ""}`);
+        circle.setAttribute("cx", p.x);
+        circle.setAttribute("cy", p.y);
+        circle.setAttribute("r", 10.5);
+        circle.setAttribute("fill", color);
+        group.appendChild(circle);
+
+        const text = document.createElementNS("http://www.w3.org/2000/svg", "text");
+        text.setAttribute("class", "seat-label");
+        text.setAttribute("x", p.x);
+        text.setAttribute("y", p.y + 17);
+        text.textContent = member.name;
+        group.appendChild(text);
+        chart.appendChild(group);
+      });
+
+      renderLegend(data, parties, partyIndex);
+      renderList(data.filter((_, i) => filtered.has(i)), partyIndex);
+      count.textContent = `${data.length}석 표시`;
+    }
+
+    function renderLegend(data, parties, partyIndex) {
+      const totals = parties
+        .map(party => ({ party, count: data.filter(m => m.party === party).length }))
+        .sort((a, b) => b.count - a.count || a.party.localeCompare(b.party, "ko"));
+      legend.innerHTML = totals.map(item => `
+        <div class="legend-row">
+          <span class="chip" style="background:${colorFor(item.party, partyIndex[item.party])}"></span>
+          <span>${item.party}</span>
+          <strong>${item.count}</strong>
+        </div>
+      `).join("");
+    }
+
+    function renderList(data, partyIndex) {
+      list.innerHTML = data.map((m, i) => `
+        <button class="person" data-name="${m.name}">
+          <span class="dot" style="background:${colorFor(m.party, partyIndex[m.party])}"></span>
+          <span><strong>${m.name}</strong><br><span class="small">${m.party} · ${m.district}</span></span>
+        </button>
+      `).join("");
+      list.querySelectorAll(".person").forEach(button => {
+        button.addEventListener("click", () => {
+          const index = members.findIndex(m => m.name === button.dataset.name);
+          const partyIndexMap = Object.fromEntries([...new Set(members.map(m => m.party))].map((p, i) => [p, i]));
+          showDetail(members[index], index + 1, colorFor(members[index].party, partyIndexMap[members[index].party]));
+        });
+      });
+    }
+
+    function showDetail(member, number, color) {
+      const billNote = activeBillProposers.has(member.name)
+        ? `<div class="small">현재 선택한 법안의 발의 의원입니다.</div>`
+        : "";
+      detail.innerHTML = `
+        <strong>${member.name}</strong>
+        <div class="party"><span class="chip" style="background:${color}"></span>${member.party}</div>
+        <div>${member.district}</div>
+        <div class="small">배치 순번 ${number} · 당선 당시 ${member.electedParty}</div>
+        ${billNote}
+      `;
+    }
+
+    function renderBills() {
+      const bills = window.BILL_DATA?.bills || [];
+      billSummary.textContent = `최근 발의 법안 ${bills.length}건 · 법안을 누르면 발의 의원만 좌석에서 강조됩니다.`;
+      billList.innerHTML = bills.map((bill, index) => {
+        const proposers = bill.proposers.join(", ");
+        return `
+          <button class="bill-card ${activeBill?.id === bill.id ? "active" : ""}" data-bill-index="${index}" type="button">
+            <span class="bill-title">${escapeHtml(bill.name)}</span>
+            <span class="bill-meta">${escapeHtml(bill.date)} · 의안번호 ${escapeHtml(bill.no)} · ${escapeHtml(bill.committee)}</span>
+            <span class="proposer-line"><strong>대표</strong> ${escapeHtml(bill.lead || "-")}</span>
+            <span class="bill-meta">${escapeHtml(proposers)}</span>
+            <span class="bill-summary"><strong>핵심 요약</strong><br>${escapeHtml(bill.summary || "요약 정보가 없습니다.")}</span>
+          </button>
+        `;
+      }).join("");
+      billList.querySelectorAll(".bill-card").forEach(button => {
+        button.addEventListener("click", () => selectBill(bills[Number(button.dataset.billIndex)]));
+      });
+    }
+
+    function selectBill(bill) {
+      activeBill = bill;
+      activeBillProposers = new Set(bill.proposers);
+      billSummary.textContent = `${bill.name} · 발의 의원 ${bill.proposers.length}명 강조 중`;
+      renderBills();
+      render(members);
+      const firstMatched = members.find(member => activeBillProposers.has(member.name));
+      if (firstMatched) {
+        const parties = [...new Set(members.map(m => m.party))];
+        const partyIndex = Object.fromEntries(parties.map((p, i) => [p, i]));
+        showDetail(firstMatched, members.indexOf(firstMatched) + 1, colorFor(firstMatched.party, partyIndex[firstMatched.party]));
+      }
+    }
+
+    function clearBillHighlight() {
+      activeBill = null;
+      activeBillProposers = new Set();
+      renderBills();
+      render(members);
+    }
+
+    function load() {
+      try {
+        if (!window.ASSEMBLY_DATA?.members) throw new Error("로컬 명단 파일을 찾지 못했습니다.");
+        members = partyGroupedMembers(window.ASSEMBLY_DATA.members);
+        if (members.length < 250) throw new Error(`파싱된 의석 수가 ${members.length}석입니다.`);
+        status.style.display = "none";
+        renderBills();
+        render(members);
+        const firstPartyIndex = Object.fromEntries([...new Set(members.map(m => m.party))].map((p, i) => [p, i]));
+        showDetail(members[0], 1, colorFor(members[0].party, firstPartyIndex[members[0].party]));
+      } catch (error) {
+        status.innerHTML = `명단을 불러오지 못했습니다.<br><span class="small">${error.message}</span>`;
+      }
+    }
+
+    search.addEventListener("input", () => render(members));
+    clearBill.addEventListener("click", clearBillHighlight);
+    load();
+  </script>
+</body>
+</html>
